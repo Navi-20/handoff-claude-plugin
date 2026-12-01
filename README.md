@@ -1,4 +1,8 @@
-# Handoff plugin for Claude Code
+# Handoff plugin for Claude Code – keep context after /compact
+
+![tests](https://github.com/Navi-20/handoff-claude-plugin/actions/workflows/test.yml/badge.svg) ![license](https://img.shields.io/badge/license-MIT-blue) ![node](https://img.shields.io/badge/node-%3E%3D18-green)
+
+**Claude Code session handoff and compaction memory:** a Claude Code plugin (hooks + `/handoff` skill) that preserves context across auto-compaction and `/compact`, so Claude remembers the goal, progress and failed attempts instead of forgetting them.
 
 When a long Claude Code conversation is compacted, details get lost and Claude may repeat fixes it already tried. This plugin prevents that. On every compaction it saves a `handoff.md` in your project folder with six sections: goal, current progress, files involved, what changed, what failed and why (each marked `FAILED:`), and next steps. Failed attempts from earlier compactions in the same session are kept. Afterwards, Claude reads the file first, skips anything marked `FAILED:`, and continues from the next steps. Type `/handoff` to write it manually at any time. It adds no extra model calls and needs no npm packages.
 
