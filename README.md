@@ -92,7 +92,7 @@ The `AGENTS.md` rule tells the agent: if `handoff.md` exists, read it first, nev
 | Qwen Code | Automatic on every compaction (`--qwen`) + skill | Built from Qwen's hook docs (same events as Claude Code); covered by tests, **not yet tested live** |
 | Codex CLI, Gemini CLI, Cursor, GitHub Copilot, OpenCode, Kiro, Amp, Roo Code, Zed, Goose, Junie, Windsurf/Devin | Skill (`$handoff` / `/handoff`, or the agent picks it up) + `AGENTS.md` rule | Uses each agent's documented skills folder; not tested live |
 | Cline | Skill with `--cline` + `AGENTS.md` rule | Not tested live |
-| Aider, Continue | No skills support: add `agents/AGENTS-snippet.md` to your rules file (`read:` in `.aider.conf.yml` for Aider) | Manual |
+| Aider, Continue | No skills support: add `templates/AGENTS-snippet.md` to your rules file (`read:` in `.aider.conf.yml` for Aider) | Manual |
 
 Why only Claude Code and Qwen Code are automatic: saving the file needs a hook that receives the compaction summary. Codex, Gemini CLI, Cursor and Copilot have compaction hooks, but they do not pass the summary to them, so there the agent writes `handoff.md` itself with the skill.
 
@@ -103,7 +103,7 @@ If you use one of these agents, please [open an issue](https://github.com/Navi-2
 ```
 node tests/run-all.js
 ```
-(or `npm test`). It runs 107 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
+(or `npm test`). It runs 109 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
 
 ## Not included, on purpose
 
@@ -124,8 +124,8 @@ node tests/run-all.js
 | `scripts/common.js` | Shared helpers used by the three scripts |
 | `scripts/install.js` | Installs the skill, `AGENTS.md` rule and Qwen hooks for other agents |
 | `skills/handoff/SKILL.md` | The manual `/handoff` command (works in any agent that supports skills) |
-| `agents/AGENTS-snippet.md` | The handoff rule added to `AGENTS.md` |
-| `tests/*.test.js`, `tests/run-all.js` | The test suite (107 tests, no dependencies) |
+| `templates/AGENTS-snippet.md` | The handoff rule added to `AGENTS.md` |
+| `tests/*.test.js`, `tests/run-all.js` | The test suite (109 tests, no dependencies) |
 | `tests/fixtures/reworded-duplicates.md` | A real handoff with reworded duplicate `FAILED:` items, used by the tests |
 | `.github/workflows/test.yml` | Runs the tests on Windows, macOS and Linux on GitHub |
 | `package.json` | Lets `npm test` run the tests; no dependencies |

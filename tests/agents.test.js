@@ -50,6 +50,9 @@ const hook = (s, input, agent) => spawnSync('node', [P + s, ...(agent ? [`--agen
   ok('skill: name matches folder "handoff"', name && name.trim() === 'handoff');
   ok('skill: description present, under 1024 chars', desc.length > 20 && desc.length <= 1024);
   ok('skill: no Claude-only plugin variables', !s.includes('CLAUDE_PLUGIN_ROOT'));
+  // Claude Code loads every .md in a plugin's agents/ (and commands/) folder as a subagent (or command).
+  ok('plugin: no stray agents/ or commands/ folder', !fs.existsSync(path.join(ROOT, 'agents')) && !fs.existsSync(path.join(ROOT, 'commands')));
+  ok('plugin: AGENTS.md rule lives in templates/', fs.existsSync(path.join(ROOT, 'templates', 'AGENTS-snippet.md')));
 }
 
 // --- Installer -------------------------------------------------------------------------------

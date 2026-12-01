@@ -16,7 +16,7 @@ const os = require('os');
 
 const ROOT = path.join(__dirname, '..');
 const SKILL_SRC = path.join(ROOT, 'skills', 'handoff', 'SKILL.md');
-const SNIPPET = path.join(ROOT, 'agents', 'AGENTS-snippet.md');
+const SNIPPET = path.join(ROOT, 'templates', 'AGENTS-snippet.md');
 const START = '<!-- handoff:start -->', END = '<!-- handoff:end -->';
 const QWEN_TAG = '--agent=qwen';
 
