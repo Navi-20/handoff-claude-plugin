@@ -1,5 +1,6 @@
 // PreCompact: stdout is added to the compaction instructions.
-const { fs, readInput, handoffPath, stampPath, previousFailed } = require('./common');
+// Claude Code takes plain text; Qwen Code (--agent=qwen) takes JSON hookSpecificOutput.additionalContext.
+const { AGENT, fs, readInput, handoffPath, stampPath, previousFailed } = require('./common');
 const input = readInput();
 try { fs.writeFileSync(stampPath(input), String(Date.now())); } catch {}
 const previous = previousFailed(handoffPath(input), input.session_id);
@@ -15,4 +16,8 @@ Base everything strictly on what was actually observed or edited in the conversa
 if (previous.length) {
   out += `\n\nThese FAILED items were recorded earlier in this session and must be kept in section 5:\n${previous.join('\n')}`;
 }
-process.stdout.write(out + '\n');
+if (AGENT === 'qwen') {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreCompact', additionalContext: out } }) + '\n');
+} else {
+  process.stdout.write(out + '\n');
+}

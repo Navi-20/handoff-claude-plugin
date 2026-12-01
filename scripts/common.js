@@ -2,6 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
+// Which agent runs the hook: "claude" (default, the plugin) or "qwen" (hooks added by scripts/install.js).
+const argAgent = process.argv.find(a => a.startsWith('--agent='));
+const AGENT = argAgent ? argAgent.slice(8).toLowerCase() : 'claude';
+
 // Hook input arrives as JSON on stdin.
 function readInput() {
   try { return JSON.parse(fs.readFileSync(0, 'utf8').replace(/^﻿/, '').trim() || '{}'); } catch { return {}; }
@@ -72,4 +76,4 @@ function previousFailed(file, sessionId) {
   return failedLines(text);
 }
 
-module.exports = { fs, path, readInput, handoffPath, stampPath, utcMinute, failedLines, failedKey, sameFailure, previousFailed };
+module.exports = { AGENT, fs, path, readInput, handoffPath, stampPath, utcMinute, failedLines, failedKey, sameFailure, previousFailed };

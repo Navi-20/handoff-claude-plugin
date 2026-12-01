@@ -2,7 +2,7 @@
 
 ![tests](https://github.com/Navi-20/handoff-claude-plugin/actions/workflows/test.yml/badge.svg) ![license](https://img.shields.io/badge/license-MIT-blue) ![node](https://img.shields.io/badge/node-%3E%3D18-green)
 
-**Claude Code session handoff and compaction memory:** a Claude Code plugin (hooks + `/handoff` skill) that preserves context across auto-compaction and `/compact`, so Claude remembers the goal, progress and failed attempts instead of forgetting them.
+**Claude Code session handoff and compaction memory:** a Claude Code plugin (hooks + `/handoff` skill) that preserves context across auto-compaction and `/compact`, so Claude remembers the goal, progress and failed attempts instead of forgetting them. The skill also works in Codex, Gemini CLI, Cursor, Copilot, Qwen Code and other agents ([see below](#other-ai-agents-codex-gemini-cli-cursor-copilot-qwen-code-and-more)).
 
 When a long Claude Code conversation is compacted, details get lost and Claude may repeat fixes it already tried. This plugin prevents that. On every compaction it saves a `handoff.md` in your project folder with six sections: goal, current progress, files involved, what changed, what failed and why (each marked `FAILED:`), and next steps. Failed attempts from earlier compactions in the same session are kept. Afterwards, Claude reads the file first, skips anything marked `FAILED:`, and continues from the next steps. Type `/handoff` to write it manually at any time. It adds no extra model calls and needs no npm packages.
 
@@ -72,12 +72,38 @@ claude plugin marketplace remove handoff-local
 ```
 Existing `handoff.md` files are left in place; delete them if you don't need them.
 
+## Other AI agents (Codex, Gemini CLI, Cursor, Copilot, Qwen Code and more)
+
+The same `/handoff` skill works in most AI coding agents, because they read skills from a shared `.agents/skills/` folder (the [Agent Skills](https://agentskills.io) format). Clone or unzip this folder, then run one of:
+
+```
+node scripts/install.js                        # skill for every agent on this computer (~/.agents/skills)
+node scripts/install.js --project <your-repo>  # skill in <your-repo>/.agents/skills + the handoff rule in <your-repo>/AGENTS.md
+node scripts/install.js --qwen                 # also add automatic hooks for Qwen Code (~/.qwen/settings.json)
+node scripts/install.js --cline                # also copy the skill where Cline looks (~/.cline/skills)
+```
+Add `--dry-run` to see what would change first, and `--uninstall` to remove it again. The installer never overwrites a different skill or your own `AGENTS.md` text, and it leaves a settings file with comments alone.
+
+The `AGENTS.md` rule tells the agent: if `handoff.md` exists, read it first, never retry `FAILED:` items, and update it with the skill before the context runs out. This is what makes agents without compaction hooks use the file.
+
+| Agent | What you get | Status |
+|---|---|---|
+| Claude Code | Automatic on every compaction + `/handoff` | **Tested live** |
+| Qwen Code | Automatic on every compaction (`--qwen`) + skill | Built from Qwen's hook docs (same events as Claude Code); covered by tests, **not yet tested live** |
+| Codex CLI, Gemini CLI, Cursor, GitHub Copilot, OpenCode, Kiro, Amp, Roo Code, Zed, Goose, Junie, Windsurf/Devin | Skill (`$handoff` / `/handoff`, or the agent picks it up) + `AGENTS.md` rule | Uses each agent's documented skills folder; not tested live |
+| Cline | Skill with `--cline` + `AGENTS.md` rule | Not tested live |
+| Aider, Continue | No skills support: add `agents/AGENTS-snippet.md` to your rules file (`read:` in `.aider.conf.yml` for Aider) | Manual |
+
+Why only Claude Code and Qwen Code are automatic: saving the file needs a hook that receives the compaction summary. Codex, Gemini CLI, Cursor and Copilot have compaction hooks, but they do not pass the summary to them, so there the agent writes `handoff.md` itself with the skill.
+
+If you use one of these agents, please [open an issue](https://github.com/Navi-20/handoff-claude-plugin/issues) saying whether it worked.
+
 ## Testing
 
 ```
 node tests/run-all.js
 ```
-(or `npm test`). It runs 75 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
+(or `npm test`). It runs 106 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
 
 ## Not included, on purpose
 
@@ -96,8 +122,10 @@ node tests/run-all.js
 | `scripts/post-compact.js` | Saves the summary to `handoff.md`, keeps old `FAILED:` items |
 | `scripts/after-compact.js` | Tells Claude to read `handoff.md` and continue |
 | `scripts/common.js` | Shared helpers used by the three scripts |
-| `skills/handoff/SKILL.md` | The manual `/handoff` command |
-| `tests/*.test.js`, `tests/run-all.js` | The test suite (75 tests, no dependencies) |
+| `scripts/install.js` | Installs the skill, `AGENTS.md` rule and Qwen hooks for other agents |
+| `skills/handoff/SKILL.md` | The manual `/handoff` command (works in any agent that supports skills) |
+| `agents/AGENTS-snippet.md` | The handoff rule added to `AGENTS.md` |
+| `tests/*.test.js`, `tests/run-all.js` | The test suite (106 tests, no dependencies) |
 | `tests/fixtures/reworded-duplicates.md` | A real handoff with reworded duplicate `FAILED:` items, used by the tests |
 | `.github/workflows/test.yml` | Runs the tests on Windows, macOS and Linux on GitHub |
 | `package.json` | Lets `npm test` run the tests; no dependencies |

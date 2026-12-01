@@ -1,6 +1,6 @@
 {
   "name": "handoff",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "Automatic session handoff: writes handoff.md when Claude compacts and makes Claude read it right after, so work continues without repeating failed approaches. Also adds /handoff.",
   "author": {
