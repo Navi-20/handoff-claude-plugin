@@ -24,7 +24,7 @@ It adds no extra model calls and only writes `handoff.md`. Claude is told to kee
 
 - Claude Code
 - Node.js 18 or later (the hook scripts run with `node`; no npm packages are needed)
-- Works on Windows, macOS and Linux: the test suite passes on all three with Node 18, 20 and 22 (see Testing).
+- Works on Windows, macOS and Linux: the test suite passes on all three with Node 20 and 22, and on Windows and Linux with Node 18 (see Testing).
 
 ## Install
 
@@ -77,7 +77,7 @@ Existing `handoff.md` files are left in place; delete them if you don't need the
 ```
 node tests/run-all.js
 ```
-(or `npm test`). It runs 75 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
+(or `npm test`). It runs 75 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 (Node 18 on Windows and Linux only) through `.github/workflows/test.yml` on every push.
 
 ## Not included, on purpose
 
