@@ -117,6 +117,10 @@ const userSkill = path.join(H, '.agents', 'skills', 'handoff', 'SKILL.md');
   const a = fs.existsSync(path.join(PRJ, 'AGENTS.md')) ? fs.readFileSync(path.join(PRJ, 'AGENTS.md'), 'utf8') : '';
   ok('uninstall: AGENTS.md rule removed, team text kept', !a.includes('handoff:start') && a.includes('Use tabs.'));
   ok('uninstall: project skill removed', !fs.existsSync(path.join(PRJ, '.agents', 'skills', 'handoff')));
+  const fresh = path.join(H, 'fresh');
+  install('--project', fresh, '--qwen', '--no-agents-md');
+  install('--project', fresh, '--qwen', '--no-agents-md', '--uninstall');
+  ok('uninstall: settings.json created only for the hooks is removed', !fs.existsSync(path.join(fresh, '.qwen', 'settings.json')));
 }
 
 console.log(`\nagents: ${pass} passed, ${fail} failed`);

@@ -103,7 +103,7 @@ If you use one of these agents, please [open an issue](https://github.com/Navi-2
 ```
 node tests/run-all.js
 ```
-(or `npm test`). It runs 106 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
+(or `npm test`). It runs 107 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
 
 ## Not included, on purpose
 
@@ -125,7 +125,7 @@ node tests/run-all.js
 | `scripts/install.js` | Installs the skill, `AGENTS.md` rule and Qwen hooks for other agents |
 | `skills/handoff/SKILL.md` | The manual `/handoff` command (works in any agent that supports skills) |
 | `agents/AGENTS-snippet.md` | The handoff rule added to `AGENTS.md` |
-| `tests/*.test.js`, `tests/run-all.js` | The test suite (106 tests, no dependencies) |
+| `tests/*.test.js`, `tests/run-all.js` | The test suite (107 tests, no dependencies) |
 | `tests/fixtures/reworded-duplicates.md` | A real handoff with reworded duplicate `FAILED:` items, used by the tests |
 | `.github/workflows/test.yml` | Runs the tests on Windows, macOS and Linux on GitHub |
 | `package.json` | Lets `npm test` run the tests; no dependencies |

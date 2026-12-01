@@ -105,7 +105,13 @@ function qwen(dir) {
   if (!Object.keys(cfg.hooks).length) delete cfg.hooks;
   if (JSON.stringify(cfg) === before) { if (!uninstall) say(`ok ${file} (Qwen hooks already there)`); return; }
   if (uninstall && text === null) return;
-  say(`${uninstall ? 'remove Qwen hooks from' : (text === null ? 'add' : 'add Qwen hooks to')} ${file}`); changes++;
+  changes++;
+  if (uninstall && !Object.keys(cfg).length) {
+    say(`remove ${file} (it only held the handoff hooks)`);
+    if (!dry) fs.unlinkSync(file);
+    return;
+  }
+  say(`${uninstall ? 'remove Qwen hooks from' : (text === null ? 'add' : 'add Qwen hooks to')} ${file}`);
   writeFile(file, JSON.stringify(cfg, null, 2) + '\n');
 }
 
