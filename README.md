@@ -128,8 +128,10 @@ node tests/run-all.js
 | `tests/*.test.js`, `tests/run-all.js` | The test suite (109 tests, no dependencies) |
 | `tests/fixtures/reworded-duplicates.md` | A real handoff with reworded duplicate `FAILED:` items, used by the tests |
 | `.github/workflows/test.yml` | Runs the tests on Windows, macOS and Linux on GitHub |
-| `package.json` | Lets `npm test` run the tests; no dependencies |
+| `.github/dependabot.yml` | Keeps the pinned GitHub Actions up to date |
+| `package.json`, `package-lock.json` | Lets `npm test` run the tests; no dependencies |
 | `.gitattributes` | Keeps line endings the same on every system |
+| `SECURITY.md` | What the plugin touches, and how to report a security problem |
 | `LICENSE` | MIT license |
 
 ## License
