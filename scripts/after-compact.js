@@ -2,7 +2,7 @@
 // Claude Code may run this hook before PostCompact has finished writing handoff.md, so it cannot
 // simply check the file now. It compares against the start time recorded by PreCompact instead,
 // and if the file is not updated yet, tells Claude how to check it when reading it.
-const { AGENT, fs, readInput, handoffPath, stampPath, utcMinute } = require('./common');
+const { AGENT, fs, readInput, handoffPath, perSessionDir, stampPath, utcMinute } = require('./common');
 const readIt = AGENT === 'claude' ? 'use the Read tool to read' : 'read';
 const input = readInput();
 const file = handoffPath(input);
@@ -16,9 +16,10 @@ if (!Number.isFinite(since)) since = Date.now() - 10 * 60 * 1000;   // PreCompac
 let mtime = 0;
 try { mtime = fs.statSync(file).mtimeMs; } catch {}
 
+const own = perSessionDir(input) ? ` Several sessions share this folder: that file is this session's own handoff; the other files in handoffs/ and the handoff.md index belong to other sessions, so do not act on them.` : '';
 const rules = `Never retry anything it marks "FAILED:". Then continue the work from its "What to do next" section; if the user's latest request is still in progress, carry on with it without asking them to repeat it.`;
 if (mtime >= since) {
-  process.stdout.write(`The conversation was just compacted. Before doing anything else, ${readIt} ${file} (the session handoff saved during compaction). ${rules}\n`);
+  process.stdout.write(`The conversation was just compacted. Before doing anything else, ${readIt} ${file} (the session handoff saved during compaction).${own} ${rules}\n`);
 } else {
-  process.stdout.write(`The conversation was just compacted. The handoff plugin saves ${file} right after compaction. Before doing anything else, ${readIt} it. If its "_Auto-written from the ... compaction summary at <time> UTC" line shows ${utcMinute(since)} UTC or later, it is this compaction's handoff: ${rules} If the file is missing or older than that, it was not updated by this compaction: continue from the compaction summary and do not rely on it.\n`);
+  process.stdout.write(`The conversation was just compacted. The handoff plugin saves ${file} right after compaction. Before doing anything else, ${readIt} it.${own} If its "_Auto-written from the ... compaction summary at <time> UTC" line shows ${utcMinute(since)} UTC or later, it is this compaction's handoff: ${rules} If the file is missing or older than that, it was not updated by this compaction: continue from the compaction summary and do not rely on it.\n`);
 }

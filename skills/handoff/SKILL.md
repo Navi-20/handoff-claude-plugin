@@ -1,13 +1,18 @@
 ---
 name: handoff
-description: Write handoff.md in the project root summarizing the current session (goal, status, files, changes, FAILED approaches, next steps) so a fresh or post-compaction session can continue without repeating mistakes. Use when the user types /handoff, asks for a handoff/session summary, says they are about to /compact or start a new session, or when the context is getting long and compaction is likely.
+description: Write handoff.md (or handoffs/<session id>.md when several sessions share the folder) in the project root summarizing the current session (goal, status, files, changes, FAILED approaches, next steps) so a fresh or post-compaction session can continue without repeating mistakes. Use when the user types /handoff, asks for a handoff/session summary, says they are about to /compact or start a new session, or when the context is getting long and compaction is likely.
 ---
 
 # Session handoff
 
-Create (or overwrite) `handoff.md` in the **project root** (the session's primary working directory) summarizing this session so a fresh session can continue cleanly without repeating mistakes.
+Create (or overwrite) this session's handoff file in the **project root** (the session's primary working directory) summarizing this session so a fresh session can continue cleanly without repeating mistakes.
 
-If a `handoff.md` already exists, read it first and carry forward anything still relevant (especially `FAILED:` items) instead of dropping it. If it has a `<!-- handoff-session: ... -->` line, keep that line unchanged directly under the title.
+## Which file
+
+- **No `handoffs/` folder in the project root:** the file is `handoff.md`.
+- **A `handoffs/` folder exists** (several sessions share the folder): the file is `handoffs/<session id>.md`. Get the id from the `CLAUDE_CODE_SESSION_ID` environment variable (Bash `echo "$CLAUDE_CODE_SESSION_ID"`, PowerShell `$env:CLAUDE_CODE_SESSION_ID`); if it is empty, use a short kebab-case task name instead. Put `<!-- handoff-session: <session id> -->` directly under the title. Then add or update this session's line in the index `handoff.md` (`- [<title>](handoffs/<file>) - updated <YYYY-MM-DD HH:MM> UTC - <n> FAILED items`, newest first; keep the `<!-- handoff-index -->` line and every other session's line). Never edit or act on another session's file in `handoffs/`.
+
+If this session's file already exists, read it first and carry forward anything still relevant (especially `FAILED:` items) instead of dropping it. If it has a `<!-- handoff-session: ... -->` line, keep that line unchanged directly under the title.
 
 ## Required sections (exactly these six, in this order)
 
@@ -45,4 +50,4 @@ Current progress, what is working (and how it was verified), what still needs to
 - Use real paths relative to the project root, real commands, real error messages.
 - Keep it concise, factual, and immediately actionable — no narrative, no filler.
 - Never write passwords, API keys, tokens or other secrets into `handoff.md`.
-- After writing, tell the user in one line that `handoff.md` was written and how many FAILED items it records.
+- After writing, tell the user in one line which handoff file was written and how many FAILED items it records.

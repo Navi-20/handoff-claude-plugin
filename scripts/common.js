@@ -11,10 +11,58 @@ function readInput() {
   try { return JSON.parse(fs.readFileSync(0, 'utf8').replace(/^﻿/, '').trim() || '{}'); } catch { return {}; }
 }
 
-// handoff.md lives in the project root.
+function projectDir(input) { return process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd(); }
+function safeId(id) { return String(id).replace(/[^\w-]/g, '_'); }
+const INDEX_MARK = '<!-- handoff-index -->';
+
+// Per-session mode: when the project root has a handoffs/ folder (several sessions share the folder),
+// each session keeps its own handoffs/<session id>.md and handoff.md is an index of them.
+function perSessionDir(input) {
+  const d = path.join(projectDir(input), 'handoffs');
+  try { return fs.statSync(d).isDirectory() ? d : null; } catch { return null; }
+}
+
+// This session's handoff file: handoffs/<session id>.md in per-session mode, else handoff.md in the project root.
 function handoffPath(input) {
-  const dir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  return path.join(dir, 'handoff.md');
+  const per = perSessionDir(input);
+  if (per && input.session_id) return path.join(per, safeId(input.session_id) + '.md');
+  return path.join(projectDir(input), 'handoff.md');
+}
+
+// Per-session mode only: a handoff.md that is still one session's handoff (written before handoffs/ existed)
+// is copied to handoffs/<its session>.md, so that session finds its own FAILED items there. Never overwrites.
+function migrateRoot(input) {
+  const per = perSessionDir(input);
+  if (!per) return;
+  let text = '';
+  try { text = fs.readFileSync(path.join(projectDir(input), 'handoff.md'), 'utf8'); } catch { return; }
+  if (!text.trim() || text.includes(INDEX_MARK)) return;
+  const dest = path.join(per, safeId(sessionOf(text) || 'before-per-session') + '.md');
+  try { if (!fs.existsSync(dest)) fs.writeFileSync(dest, text, 'utf8'); } catch {}
+}
+
+// Per-session mode only: rewrite handoff.md as an index of handoffs/*.md, newest first.
+function writeIndex(input) {
+  const per = perSessionDir(input);
+  if (!per) return;
+  migrateRoot(input);
+  const rows = [];
+  let names = [];
+  try { names = fs.readdirSync(per).filter(n => n.toLowerCase().endsWith('.md')); } catch { return; }
+  for (const n of names) {
+    const f = path.join(per, n);
+    let text = '', mtime = 0;
+    try { text = fs.readFileSync(f, 'utf8'); mtime = fs.statSync(f).mtimeMs; } catch { continue; }
+    const t = (text.match(/^# (.*)$/m) || [null, n.slice(0, -3)])[1].trim().replace(/[\[\]]/g, '');
+    const nf = failedLines(text).length;
+    rows.push({ mtime, line: `- [${t}](handoffs/${n}) - updated ${utcMinute(mtime)} UTC - ${nf} FAILED item${nf === 1 ? '' : 's'}` });
+  }
+  rows.sort((a, b) => b.mtime - a.mtime);
+  const doc = `# Handoffs\n${INDEX_MARK}\n_Several sessions share this folder, so each keeps its own handoff in handoffs/<session id>.md. ` +
+    `A session reads and writes only its own file. This index is rebuilt by the handoff plugin; newest first._\n\n` +
+    (rows.length ? rows.map(r => r.line).join('\n') : '_No handoffs yet._') + '\n';
+  try { fs.writeFileSync(path.join(projectDir(input), 'handoff.md'), doc, 'utf8'); }
+  catch (e) { process.stderr.write(`handoff: could not write the index: ${e.message}\n`); }
 }
 
 // Temp file where PreCompact records when this compaction started (read by after-compact.js).
@@ -76,4 +124,4 @@ function previousFailed(file, sessionId) {
   return failedLines(text);
 }
 
-module.exports = { AGENT, fs, path, readInput, handoffPath, stampPath, utcMinute, failedLines, failedKey, sameFailure, previousFailed };
+module.exports = { AGENT, fs, path, readInput, handoffPath, perSessionDir, migrateRoot, writeIndex, stampPath, utcMinute, failedLines, failedKey, sameFailure, previousFailed };

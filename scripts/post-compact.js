@@ -1,6 +1,7 @@
 // PostCompact: save the compaction summary to handoff.md in the project root.
-const { fs, path, readInput, handoffPath, utcMinute, failedLines, sameFailure, previousFailed } = require('./common');
+const { fs, path, readInput, handoffPath, migrateRoot, writeIndex, utcMinute, failedLines, sameFailure, previousFailed } = require('./common');
 const input = readInput();
+migrateRoot(input);
 
 // Claude Code's summary may start with a scratch <analysis> block and be wrapped in <summary>.
 // Only whole-line tags count, so tags mentioned inside the text are left alone.
@@ -38,7 +39,7 @@ doc += `\n${body}\n`;
 if (carried.length) doc += `\n## Earlier FAILED items (carried over)\n${carried.join('\n')}\n`;
 
 // Write to a temp file first, then rename, so handoff.md is never left half-written.
-const tmp = path.join(path.dirname(file), `.handoff.md.${process.pid}.tmp`);
+const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
 try {
   fs.writeFileSync(tmp, doc, 'utf8');
   fs.renameSync(tmp, file);
@@ -48,3 +49,6 @@ try {
   try { fs.writeFileSync(file, doc, 'utf8'); }
   catch (e2) { process.stderr.write(`handoff: could not write ${file}: ${e2.message}\n`); }
 }
+
+// Per-session mode: refresh the handoff.md index of every session's file.
+writeIndex(input);
