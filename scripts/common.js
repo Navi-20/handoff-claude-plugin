@@ -30,15 +30,21 @@ function handoffPath(input) {
 }
 
 // Per-session mode only: a handoff.md that is still one session's handoff (written before handoffs/ existed)
-// is copied to handoffs/<its session>.md, so that session finds its own FAILED items there. Never overwrites.
+// is copied to handoffs/<its session>.md, so that session finds its own FAILED items there. Never overwrites: if the name is taken, it adds -2, -3, ...
 function migrateRoot(input) {
   const per = perSessionDir(input);
   if (!per) return;
   let text = '';
   try { text = fs.readFileSync(path.join(projectDir(input), 'handoff.md'), 'utf8'); } catch { return; }
   if (!text.trim() || text.includes(INDEX_MARK)) return;
-  const dest = path.join(per, safeId(sessionOf(text) || 'before-per-session') + '.md');
-  try { if (!fs.existsSync(dest)) fs.writeFileSync(dest, text, 'utf8'); } catch {}
+  const base = safeId(sessionOf(text) || 'before-per-session');
+  try {
+    for (let i = 1; ; i++) {
+      const dest = path.join(per, base + (i > 1 ? `-${i}` : '') + '.md');
+      if (!fs.existsSync(dest)) { fs.writeFileSync(dest, text, 'utf8'); return; }
+      if (fs.readFileSync(dest, 'utf8') === text) return;   // already copied
+    }
+  } catch {}
 }
 
 // Per-session mode only: rewrite handoff.md as an index of handoffs/*.md, newest first.

@@ -47,6 +47,15 @@ run('post-compact.js', { session_id: '../x y', compact_summary: sum('Odd', 'None
 ok('f: sanitised file name', fs.existsSync(path.join(H, '___x_y.md')) && !fs.existsSync(path.join(D, 'x y.md')));
 ok('f: index not copied into handoffs/', !fs.readdirSync(H).some(n => read(path.join(H, n)).includes('<!-- handoff-index -->')));
 
+// g) a handoff.md whose name in handoffs/ is already taken is kept under a new name, not lost to the index
+for (const t of ['first unmarked', 'second unmarked']) {
+  fs.writeFileSync(ROOT, sum(t, 'None so far.'));
+  run('pre-compact.js', { session_id: 'S1' });
+  run('post-compact.js', { session_id: 'S1', compact_summary: sum('Task one', 'None so far.') });
+}
+const kept = fs.readdirSync(H).filter(n => n.startsWith('before-per-session'));
+ok('g: both earlier handoffs kept, once each', kept.length === 2 && ['first unmarked', 'second unmarked'].every(t => kept.filter(n => read(path.join(H, n)).includes(t)).length === 1));
+
 console.log(`\nper-session: ${pass} passed, ${fail} failed`);
 fs.rmSync(D, { recursive: true, force: true });
 for (const s of ['S0', 'S1', 'S2', '___x_y']) { try { fs.unlinkSync(path.join(os.tmpdir(), `handoff-${s}.start`)); } catch {} }

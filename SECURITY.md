@@ -7,9 +7,9 @@ Only the latest release receives fixes.
 ## What the plugin does
 
 - The hook scripts run locally with Node.js, have no npm dependencies and make no network requests.
-- They read the hook input Claude Code (or Qwen Code) sends on stdin, and write only `handoff.md` in the project folder plus a small timestamp file in the system temp folder.
+- They read the hook input Claude Code (or Qwen Code) sends on stdin, and write only `handoff.md` in the project folder, files inside `handoffs/` if you created that folder, and a small timestamp file in the system temp folder.
 - `scripts/install.js` only writes the paths it prints (use `--dry-run` to see them first).
-- Claude is told to keep passwords, API keys and other secrets out of `handoff.md`, but the file holds a summary of your session: add it to `.gitignore` if the project is shared.
+- Claude is told to keep passwords, API keys and other secrets out of its handoff files, but they hold a summary of your session: add `handoff.md` and `handoffs/` to `.gitignore` if the project is shared.
 
 ## Reporting a vulnerability
 

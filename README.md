@@ -18,7 +18,7 @@ After an automatic compaction Claude continues by itself; after a manual `/compa
 
 Type `/handoff` at any time to write or update the file manually.
 
-It adds no extra model calls and only writes `handoff.md`. Claude is told to keep passwords, API keys and other secrets out of the summary. If the project is a git repository, you will probably want to add `handoff.md` to `.gitignore`.
+It adds no extra model calls and only writes `handoff.md` (plus `handoffs/` if you create that folder, see below). Claude is told to keep passwords, API keys and other secrets out of the summary. If the project is a git repository, you will probably want to add `handoff.md` and `handoffs/` to `.gitignore`.
 
 ## Several sessions in one folder
 
@@ -107,7 +107,7 @@ If you use one of these agents, please [open an issue](https://github.com/Navi-2
 ```
 node tests/run-all.js
 ```
-(or `npm test`). It runs 123 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
+(or `npm test`). It runs 124 tests in temporary folders and never touches your own `handoff.md`. To test the installed copy instead of this folder, set `HK_SCRIPTS` to its `scripts` folder first. The same tests run on Windows, macOS and Linux with Node 18, 20 and 22 through `.github/workflows/test.yml` on every push.
 
 ## Not included, on purpose
 
@@ -129,7 +129,7 @@ node tests/run-all.js
 | `scripts/install.js` | Installs the skill, `AGENTS.md` rule and Qwen hooks for other agents |
 | `skills/handoff/SKILL.md` | The manual `/handoff` command (works in any agent that supports skills) |
 | `templates/AGENTS-snippet.md` | The handoff rule added to `AGENTS.md` |
-| `tests/*.test.js`, `tests/run-all.js` | The test suite (123 tests, no dependencies) |
+| `tests/*.test.js`, `tests/run-all.js` | The test suite (124 tests, no dependencies) |
 | `tests/fixtures/reworded-duplicates.md` | A real handoff with reworded duplicate `FAILED:` items, used by the tests |
 | `.github/workflows/test.yml` | Runs the tests on Windows, macOS and Linux on GitHub |
 | `.github/dependabot.yml` | Keeps the pinned GitHub Actions up to date |
